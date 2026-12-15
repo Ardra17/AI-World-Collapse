@@ -1,0 +1,25 @@
+# Render Blueprint: one always-on web service with a persistent disk for the SQLite database.
+# Render dashboard -> New -> Blueprint -> pick this repository.
+services:
+  - type: web
+    name: prompt-wars
+    runtime: node
+    plan: 0.5c-512mb         # smallest paid instance: always on and can keep a disk. ("free" sleeps when idle and cannot have a disk.)
+    region: singapore        # closest Render region to India
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    numInstances: 1          # rooms live in memory: always exactly one instance
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_PATH
+        value: /var/data/promptwars.sqlite
+      - key: MATCH_SECONDS
+        value: "660"
+      - key: MIN_PLAYERS
+        value: "5"
+    disk:
+      name: prompt-wars-data
+      mountPath: /var/data
+      sizeGB: 1
